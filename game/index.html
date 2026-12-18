@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Tide — a duel of four seasons</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="river"></canvas>
+  <div id="vignette"></div>
+
+  <!-- opponent strip -->
+  <header id="foe-bar">
+    <div class="hero foe" id="foe-hero">
+      <div class="portrait" id="foe-portrait">🏮</div>
+      <div class="hero-meta">
+        <div class="hero-name" id="foe-name">Keeper of the Ninth Lantern</div>
+        <div class="hp-row"><span class="hp-heart">♥</span><span id="foe-hp">30</span>
+          <span class="hp-bar"><i id="foe-hp-fill"></i></span>
+          <span class="armor" id="foe-armor"></span></div>
+      </div>
+    </div>
+    <div id="foe-hand" aria-label="Opponent hand"></div>
+    <div class="pile-box">
+      <div class="pile" id="foe-deck">🃏<b id="foe-deck-n">24</b></div>
+      <div class="intent" id="intent" title="The Keeper's intent — read it and counter it">
+        <span class="intent-label">INTENT</span><span id="intent-text">…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- the table -->
+  <main id="table">
+    <section class="board-row" id="foe-board" aria-label="Opponent board"></section>
+    <div id="midline">
+      <span class="mid-rule"></span>
+      <div id="turn-banner">Your turn</div>
+      <div id="resonance" title="Play cards of one element in a row to build Resonance">
+        <span id="resonance-pips"></span><span id="resonance-text">Resonance ×0</span>
+      </div>
+      <span class="mid-rule"></span>
+    </div>
+    <section class="board-row" id="my-board" aria-label="Your board"></section>
+  </main>
+
+  <!-- player strip -->
+  <footer id="my-bar">
+    <div class="hero me" id="my-hero">
+      <div class="portrait">🧭</div>
+      <div class="hero-meta">
+        <div class="hero-name">You · Lantern Bearer</div>
+        <div class="hp-row"><span class="hp-heart">♥</span><span id="my-hp">30</span>
+          <span class="hp-bar"><i id="my-hp-fill"></i></span>
+          <span class="armor" id="my-armor"></span></div>
+        <div id="energy" title="Ember energy — refills and grows each turn"></div>
+      </div>
+    </div>
+    <div id="my-hand" aria-label="Your hand"></div>
+    <div class="controls">
+      <div class="pile" id="my-deck">🃏<b id="my-deck-n">24</b></div>
+      <button id="end-turn">End Turn ⏎</button>
+      <div class="mini-btns">
+        <button id="btn-help" title="How to play (H)">? Help</button>
+        <button id="btn-sound" title="Sound (M)">♪ On</button>
+        <button id="btn-concede" title="Concede this duel">⚑</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- title / keeper select -->
+  <div class="overlay" id="title-screen">
+    <div class="title-card">
+      <div class="title-lanterns">🏮 🌊 🏮</div>
+      <h1>LANTERN&nbsp;TIDE</h1>
+      <p class="tagline">A duel of four seasons on the night river.<br>
+        Chain one element to build <b>Resonance</b>, read the Keeper's <b>intent</b>, and snuff their lantern first.</p>
+      <div class="keeper-row" id="keeper-row"></div>
+      <div class="title-how">
+        <span>🖱 Click a glowing card to play it</span><span>⚔ Click a READY spirit, then its target</span>
+        <span>⌨ 1–8 select · Enter play · Space end turn · H help</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- how to play -->
+  <div class="overlay" id="help-screen" hidden>
+    <div class="panel">
+      <h2>How the duel works</h2>
+      <ul class="rules">
+        <li><b>Goal:</b> bring the Keeper from their health total to 0 before they do the same to you.</li>
+        <li><b>Ember energy</b> refills and grows by 1 each of your turns (max 10). Card costs are the orange orbs.</li>
+        <li><b>Spirits</b> stay on the board (max 5). They attack from the next turn — unless <b>Swift</b>. Attacking a spirit deals your ⚔ to it and takes its ⚔ back.</li>
+        <li><b>Guard</b> spirits must be attacked first. <b>Ward</b> ignores one hit. <b>Thorns</b> bites attackers for 1. <b>Frozen</b> spirits skip an attack.</li>
+        <li><b>Resonance ⛓</b> — play cards of one element in a row (▲ Ember ● Tide ✿ Bloom ◆ Stone): the 2nd spirit in a chain arrives +1/+1, the 3rd +2/+2, and so on. Breaking the chain resets it.</li>
+        <li><b>Intent:</b> the Keeper announces its plan every turn. If it says LETHAL or "summoning something vast", wall up, freeze, or race it.</li>
+        <li><b>Armor</b> absorbs hero damage first. Running out of deck deals growing fatigue damage.</li>
+      </ul>
+      <button class="big-btn" id="help-close">Back to the river</button>
+    </div>
+  </div>
+
+  <!-- win / loss -->
+  <div class="overlay" id="end-screen" hidden>
+    <div class="panel end-panel">
+      <div class="end-emoji" id="end-emoji">🏮</div>
+      <h2 id="end-title">Victory</h2>
+      <p id="end-text"></p>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="end-btns">
+        <button class="big-btn" id="btn-rematch">↻ Rematch</button>
+        <button class="big-btn ghost" id="btn-title">Choose another Keeper</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ticker" aria-live="polite"></div>
+  <div id="floaters"></div>
+  <div id="tooltip" hidden></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
